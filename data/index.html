@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#f2f2f7">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23dc2626'/%3E%3Ccircle cx='12' cy='12' r='4' fill='%23ffffff'/%3E%3C/svg%3E">
+  <title>RESCUEGRID SOS: Offline Emergency Intake</title>
+  <link rel="stylesheet" href="/css/app.css">
+  <script src="/js/sos.js" defer></script>
+</head>
+<body>
+  <!-- THESIS: Apple iOS inset-grouped emergency sheet replacing generic boxed web forms. OWN-WORLD: #f2f2f7 grouped ground, #ffffff hairline-divided sections, #dc2626 SOS action. STORY: Victims transmit location, risk, and headcount over local Wi-Fi in seconds. FIRST VIEWPORT: Translucent header, category selector, location fields, danger switch, and Send SOS CTA. FORM: Inset grouped sheet. FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, and DESIGN.md -->
+  <a href="#main-content" class="skip-link">Skip to SOS form</a>
+
+  <header class="sos-header">
+    <div class="sos-header-inner">
+      <div class="brand-lockup">
+        <div class="brand-mark" aria-hidden="true">
+          <svg class="icon icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/>
+            <path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/>
+            <circle cx="12" cy="12" r="2" fill="currentColor"/>
+            <path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/>
+            <path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/>
+          </svg>
+        </div>
+        <div class="brand-copy">
+          <div class="brand-title" translate="no">RESCUEGRID SOS</div>
+          <div class="brand-sub">Offline emergency node</div>
+        </div>
+      </div>
+
+      <div class="status-chip status-chip-ok" id="node-status" role="status" aria-live="polite">
+        <span class="dot dot-warn" id="node-dot" aria-hidden="true"></span>
+        <span id="node-status-text">Checking node…</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="sos-shell">
+    <section id="error-banner" class="notice notice-danger hidden" role="alert" aria-live="assertive">
+      <div>
+        <strong id="error-title">Submission failed</strong>
+        <p id="error-message" class="text-xs">Check your Wi-Fi connection to RESCUEGRID-SOS and try again. Your ticket token is preserved so retrying will not duplicate your report.</p>
+      </div>
+      <button type="button" id="dismiss-error-btn" class="btn btn-sm" aria-label="Dismiss error">Dismiss</button>
+    </section>
+
+    <section id="success-panel" class="panel hidden" role="status" aria-live="polite">
+      <div class="notice notice-ok">
+        <div>
+          <strong>SOS received by the local node</strong>
+          <p id="success-meta" class="text-xs">Saved to local flash memory.</p>
+        </div>
+        <span class="sev-tag sev-p0" id="success-severity" translate="no">P0</span>
+      </div>
+
+      <div>
+        <h2>Your SOS ticket <span class="mono" id="ticket-id" translate="no">INC-0000</span></h2>
+        <p class="text-sm">Keep this ticket number visible for rescue coordinators.</p>
+      </div>
+
+      <dl class="kv-grid" id="success-summary"></dl>
+
+      <button type="button" id="new-sos-btn" class="btn">Send another SOS</button>
+    </section>
+
+    <section id="form-card" class="sos-form">
+      <div class="sos-intro">
+        <h1>Send an SOS request</h1>
+        <p>Sends directly to local rescue coordinators with zero internet or cellular signal.</p>
+      </div>
+
+      <form id="sos-form" class="sos-form" novalidate>
+        <fieldset class="inset-section">
+          <legend class="inset-title">
+            <span>Emergency type</span>
+            <span>Select primary emergency</span>
+          </legend>
+          <div class="inset-group" role="radiogroup" aria-label="Emergency Type">
+            <label class="radio-row">
+              <input type="radio" name="category" value="TRAPPED" checked>
+              <span class="radio-row-ui">
+                <span class="radio-row-left">
+                  <span class="radio-row-icon" aria-hidden="true">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/>
+                      <path d="M12 9v4"/>
+                      <path d="M12 17h.01"/>
+                    </svg>
+                  </span>
+                  <span>Trapped or evacuation needed</span>
+                </span>
+                <span class="radio-circle" aria-hidden="true">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 6 9 17l-5-5"/>
+                  </svg>
+                </span>
+              </span>
+            </label>
+
+            <label class="radio-row">
+              <input type="radio" name="category" value="MEDICAL">
+              <span class="radio-row-ui">
+                <span class="radio-row-left">
+                  <span class="radio-row-icon" aria-hidden="true">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 5v14"/>
+                      <path d="M5 12h14"/>
+                    </svg>
+                  </span>
+                  <span>Medical emergency</span>
+                </span>
+                <span class="radio-circle" aria-hidden="true">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 6 9 17l-5-5"/>
+                  </svg>
+                </span>
+              </span>
+            </label>
+
+            <label class="radio-row">
+              <input type="radio" name="category" value="FLOODED">
+              <span class="radio-row-ui">
+                <span class="radio-row-left">
+                  <span class="radio-row-icon" aria-hidden="true">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/>
+                      <path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/>
+                      <path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/>
+                    </svg>
+                  </span>
+                  <span>Flooded or water inundation</span>
+                </span>
+                <span class="radio-circle" aria-hidden="true">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 6 9 17l-5-5"/>
+                  </svg>
+                </span>
+              </span>
+            </label>
+
+            <div class="radio-split">
+              <label class="radio-row">
+                <input type="radio" name="category" value="SUPPLIES">
+                <span class="radio-row-ui">
+                  <span>Supplies</span>
+                  <span class="radio-circle" aria-hidden="true">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M20 6 9 17l-5-5"/>
+                    </svg>
+                  </span>
+                </span>
+              </label>
+
+              <label class="radio-row">
+                <input type="radio" name="category" value="OTHER">
+                <span class="radio-row-ui">
+                  <span>Other</span>
+                  <span class="radio-circle" aria-hidden="true">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M20 6 9 17l-5-5"/>
+                    </svg>
+                  </span>
+                </span>
+              </label>
+            </div>
+          </div>
+        </fieldset>
+
+        <div class="inset-section">
+          <div class="inset-title">
+            <span>Location and people</span>
+            <span>Required: building or block</span>
+          </div>
+          <div class="inset-group">
+            <div class="inset-row">
+              <label for="area">Building, street, or block</label>
+              <div class="input-icon-wrap">
+                <span class="input-icon-left inset-icon-left" aria-hidden="true">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
+                    <circle cx="12" cy="10" r="3"/>
+                  </svg>
+                </span>
+                <input id="area" name="area" type="text" class="inset-input input-with-icon" maxlength="80" required autocomplete="off"
+                       aria-describedby="area-error" placeholder="Block C, 2nd Floor…">
+              </div>
+              <p id="area-error" class="field-error hidden" role="status"></p>
+            </div>
+
+            <div class="inset-row">
+              <label for="landmark">Floor, room, or landmark (optional)</label>
+              <input id="landmark" name="landmark" type="text" class="inset-input" maxlength="80" autocomplete="off"
+                     placeholder="Near East stairwell, Apt 204…">
+            </div>
+
+            <div class="inset-row inset-row-inline">
+              <label for="people_affected">People affected</label>
+              <div class="pill-stepper">
+                <button type="button" id="people-dec" aria-label="Decrease people affected">−</button>
+                <input id="people_affected" name="people_affected" type="number"
+                       min="1" max="999" value="1" inputmode="numeric" autocomplete="off">
+                <button type="button" id="people-inc" aria-label="Increase people affected">+</button>
+              </div>
+            </div>
+
+            <div class="inset-row">
+              <label for="reporter_name">Your name or alias (optional)</label>
+              <input id="reporter_name" name="reporter_name" type="text" class="inset-input" maxlength="48" autocomplete="off"
+                     spellcheck="false" placeholder="Optional…">
+            </div>
+          </div>
+        </div>
+
+        <fieldset class="inset-section">
+          <legend class="inset-title">
+            <span>Risk and situation</span>
+            <span>Helps prioritize dispatch</span>
+          </legend>
+          <div class="inset-group">
+            <div class="chip-wrap" aria-label="Vulnerable persons present">
+              <label class="chip-toggle"><input type="checkbox" name="vulnerability" value="ELDERLY"><span>Elderly</span></label>
+              <label class="chip-toggle"><input type="checkbox" name="vulnerability" value="CHILD"><span>Child</span></label>
+              <label class="chip-toggle"><input type="checkbox" name="vulnerability" value="INFANT"><span>Infant</span></label>
+              <label class="chip-toggle"><input type="checkbox" name="vulnerability" value="DISABLED"><span>Disabled</span></label>
+              <label class="chip-toggle"><input type="checkbox" name="vulnerability" value="PREGNANT"><span>Pregnant</span></label>
+              <label class="chip-toggle"><input type="checkbox" id="vuln-none" value="NONE" checked><span>None</span></label>
+            </div>
+
+            <label class="inset-row inset-row-inline" for="immediate_danger">
+              <span class="switch-copy">
+                <strong>Immediate life-threatening danger</strong>
+                <span>Rising water, trapped, active bleeding, or unconscious person</span>
+              </span>
+              <span class="flex-row">
+                <span class="text-xs fw-600" id="danger-state-label">Off</span>
+                <input id="immediate_danger" name="immediate_danger" type="checkbox" class="ios-switch">
+              </span>
+            </label>
+
+            <div class="inset-row">
+              <label for="description">Situation details (optional)</label>
+              <textarea id="description" name="description" class="inset-input" rows="3" maxlength="400" autocomplete="off"
+                        placeholder="Water entering the house, access blocked…"></textarea>
+            </div>
+          </div>
+        </fieldset>
+
+        <button type="submit" id="submit-btn" class="btn btn-sos">
+          <svg class="icon icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/>
+            <path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/>
+            <circle cx="12" cy="12" r="2" fill="currentColor"/>
+            <path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/>
+            <path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/>
+          </svg>
+          <span id="submit-btn-label">Send SOS request</span>
+        </button>
+
+        <p class="text-xs">
+          Goes only to rescue coordinators on this local network. No internet or mobile signal is needed.
+        </p>
+      </form>
+    </section>
+
+    <footer class="sos-foot">
+      <div id="recent-state" class="tabular">Checking local node records…</div>
+      <div class="flex-row">
+        <button type="button" id="refresh-btn" class="btn btn-sm">Refresh status</button>
+        <a href="/dashboard" class="btn btn-sm">Coordinator view</a>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>

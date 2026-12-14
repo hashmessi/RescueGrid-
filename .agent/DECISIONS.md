@@ -1,0 +1,9 @@
+# RESCUEGRID Decisions
+
+- **2026-12-10 | `board_build.partitions = no_ota.csv`:** Default 4 MB OTA partition (`1.25 MB`) hit 99.9% flash at Phase 1; switched to `no_ota.csv` (`2 MB app0`, `~1.875 MB LittleFS`) giving 33.5% headroom (currently 66.5% flash).
+- **2026-12-10 | `src_dir = firmware/src` & `default_envs = esp32doit-devkit-v1`:** Aligns PlatformIO with `rescuegrid_agentic_build_plan.md` §2 and keeps `pio run` green without `g++`.
+- **2026-12-10 | Pre-measured JSON responses (`sendJsonDocument`):** Replaced `AsyncResponseStream` (`cbuf`) with `measureJson` + `String::reserve` + `beginResponse` to avoid O(N²) ringbuffer reallocations on 60-incident payloads.
+- **2026-12-10 | Strict `serveStatic` allowlist & `written == expected` check:** Blocks `//incidents.json` / `/audit.jsonl` static bypasses and prevents truncated LittleFS writes from deleting valid `/incidents.json`.
+- **2026-12-10 | Single-incident responder lock & flat merge:** Rejects assigning an already-deployed team to another active incident and blocks multi-level merge chains.
+- **2026-12-12 | `AsyncURIMatcher::exact` + chunked JSON array streaming:** `ESPAsyncWebServer` v3 plain-string routes default to `URIMatchAuto` (prefix-matching subpaths); exact API routes now use `AsyncURIMatcher::exact`, and `/api/incidents` + `/api/audit` stream per-item via `AsyncChunkedResponse` to avoid contiguous-heap `503 Low heap` at 55–60 incidents.
+- **2026-12-12 | `BufferedFilePrint` + `/incidents.wal` checkpointing (`upload_speed = 115200`):** Single-incident creations append a JSON line to `/incidents.wal` via block-buffered LittleFS writes and compact atomically (`/incidents.tmp` -> `/incidents.json`) every 20 WAL entries, on updates/merges, and on boot recovery — reducing 50-request concurrent stress median from `4356.7 ms` to `960.2 ms`. Lowered `upload_speed` to `115200` after `460800` dropped serial frames on `uploadfs`.

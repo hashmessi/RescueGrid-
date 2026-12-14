@@ -1,0 +1,19 @@
+# PlatformIO
+.pio/
+.vscode/
+
+# Build & Editor Artifacts
+*.pyc
+__pycache__/
+.DS_Store
+Thumbs.db
+*.tmp
+*.log
+
+# Secrets / Local Env
+.env
+.env.*
+
+# Local-only design references and AI dump artifacts (not shipped)
+UI-reference/
+gemini-code-*
